@@ -1,14 +1,11 @@
-import {PageContext} from "./Page";
-import {useContext, useRef} from "react";
+import {usePageContext} from "./Page";
+import {lazy, Suspense, useEffect, useRef, useState} from "react";
 import {useRestApi} from "../../api/RestApi";
-import EditableField from "../editor/EditableField";
-import {useEdit} from "../editor/EditProvider";
 import {useSiteContext} from "./Site";
+import {Permission, Resource} from "../../auth/Permissions";
+import {useAuth} from "../../auth/AuthProvider";
 
-/**
- * @typedef PageTitleProps
- * @property alwaysShow {Boolean}
- */
+const EditableField = lazy(() => import("../editor/EditableField"));
 
 /**
  * Display the page title in an <h1> tag.
@@ -16,20 +13,36 @@ import {useSiteContext} from "./Site";
  * If the page title has not loaded yet, still displays the
  * tag and reserves its space in the layout.
  *
- * If the site is in a login state, displays "Log In" as the title.
+ * Must be located within the <Page> tag to receive context.
  *
- * Must be located within the <Page> tag to receive page context.
- *
- * @param props {PageTitleProps}
- * @returns {JSX.Element}
+ * @param text {string} Explicit text for title.
+ * @param alwaysShow {Boolean} Always show <h1> element, even when text is empty.
+ * @returns {JSX.Element}f
  * @constructor
  */
-export default function PageTitle(props) {
+export default function PageTitle({text, alwaysShow}) {
 
-  const {error, login, pageData} = useContext(PageContext);
+  const {pageData} = usePageContext();
+  const {currentPage} = useSiteContext();
   const {Outline} = useSiteContext();
   const {Pages} = useRestApi();
-  const {canEdit} = useEdit();
+  const {hasPermission} = useAuth();
+
+  const [titleText, setTitleText] = useState(null);
+
+  const canEdit = hasPermission?.(Resource.PAGE, Permission.EDIT) && pageData?.PageID > 0;
+
+  useEffect(() => {
+    if (text) {
+      setTitleText(text);
+    } else if (pageData) {
+      setTitleText(pageData.PageTitle);
+    } else if (currentPage) {
+      setTitleText(currentPage.PageTitle);
+    } else {
+      setTitleText(null);
+    }
+  }, [pageData, currentPage, setTitleText, text]);
 
   function onTitleChanged({textContent, textAlign}) {
     if (pageData) {
@@ -59,25 +72,27 @@ export default function PageTitle(props) {
       data-testid="PageTitle"
       ref={titleRef}
     >
-      {error?.title ? error.title : login ? `Log In` : pageData?.PageTitle.length > 0 ? pageData.PageTitle : (<>&nbsp;</>)}
+      {titleText}
     </h1>
   )
 
-  return (
-    <>{(canEdit && !error) ? (
-      <EditableField
-        field={title}
-        fieldRef={titleRef}
-        callback={onTitleChanged}
-        textContent={pageData?.PageTitle}
-        textAlign={pageData?.PageTitleAlign}
-        showEditButton={true}
-        alwaysShow={props.alwaysShow === true}
-      />
-    ) : (
-      <>{(pageData?.PageTitle.length || error?.title.length || props.alwaysShow || login) && (
-        <>{title}</>
-      )}</>
-    )}</>
-  )
+  return (<>
+    {canEdit && titleText ?
+      <Suspense>
+        <EditableField
+          field={title}
+          fieldRef={titleRef}
+          callback={onTitleChanged}
+          textContent={titleText}
+          textAlign={pageData?.PageTitleAlign}
+          showEditButton={true}
+          editTooltip={'Edit page title'}
+          alwaysShow={alwaysShow === true}
+          canEdit={canEdit}
+        />
+      </Suspense>
+      :
+      <>{title}</>
+    }
+  </>)
 }

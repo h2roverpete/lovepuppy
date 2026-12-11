@@ -2,46 +2,50 @@ import {Swiper, SwiperSlide} from 'swiper/react'
 import {Virtual} from 'swiper/modules';
 import 'swiper/css'
 import 'swiper/css/virtual'
-
 import {useSiteContext} from "./Site";
 import Page from "./Page";
 import {useEffect, useState} from "react";
 import {useLocation, useNavigate} from "react-router";
+import {useAuth} from "../../auth/AuthProvider";
+import {Resource, Permission} from "../../auth/Permissions";
+import './PageSwiper.css';
 
-export default function PageSwiper(props) {
+export default function PageSwiper({children}) {
 
-  const {outlineData, error} = useSiteContext();
-  const [swipePages, setSwipePages] = useState([]);
+  // imports
+  const {outlineData, currentPage} = useSiteContext();
   const navigate = useNavigate();
   const location = useLocation();
+  const {hasPermission} = useAuth();
+
+  // states
+  const [swipePages, setSwipePages] = useState(/** @type {OutlineData[]} */ []);
   const [swiperInstance, setSwiperInstance] = useState(null);
 
   useEffect(() => {
     if (outlineData) {
-      setSwipePages(outlineData.filter((page) => !page.PageHidden && !page.HasChildren));
+      setSwipePages(outlineData.filter((page) => (!page.PageHidden || currentPage?.PageID === page.PageID) && !page.HasChildren && (!page.RequiresLogin || hasPermission(Resource.PAGE, Permission.BROWSE_PROTECTED))));
     }
-  }, [outlineData, setSwipePages]);
+  }, [outlineData, setSwipePages, hasPermission]);
 
   useEffect(() => {
-    if (swiperInstance) {
+    if (swiperInstance && currentPage) {
       let currentSlideIndex = -1;
-      if (location.pathname === '/') {
-        currentSlideIndex = 0;
-      } else {
-        swipePages?.map((page, index) => {
-          if (location.pathname === page.PageRoute) {
-            currentSlideIndex = index;
-          }
-        })
-      }
+      // find a swiper page to display
+      swipePages?.forEach((page, index) => {
+        if (currentPage.PageID === page.PageID) {
+          currentSlideIndex = index;
+        }
+      });
       if (currentSlideIndex !== -1 && swiperInstance.realIndex !== currentSlideIndex) {
+        // swipe to a normal page
         swiperInstance.slideTo(
           currentSlideIndex,
           Math.abs(swiperInstance.realIndex - currentSlideIndex) === 1 ? 500 : 0
         );
       }
     }
-  }, [location.pathname, swiperInstance, swipePages]);
+  }, [currentPage, swiperInstance, swipePages]);
 
   // Function to handle slide change and update the URL
   const onSlideChange = (swiper) => {
@@ -51,8 +55,9 @@ export default function PageSwiper(props) {
     }
   };
 
-  return (<>{error || props.login ? (
-    <Page {...props}/>
+  return (<>{currentPage?.PageContent ? (
+    // meta page, replace swiper with a static page
+    <Page pageId={currentPage.PageID}>{children}</Page>
   ) : (
     <Swiper
       modules={[Virtual]}
@@ -63,12 +68,17 @@ export default function PageSwiper(props) {
         margin: 0,
       }}
       virtual
+      className="PageSwiper"
     >
-      {swipePages?.map((page, index) =>
-        <SwiperSlide key={page.PageID} virtualIndex={index}>
-          <Page {...props} pageId={page.PageID}/>
-        </SwiperSlide>
-      )}
+      <>
+        {swipePages?.map((page, index) =>
+          <SwiperSlide key={page.PageID} virtualIndex={index}>
+            <Page pageId={page.PageID}>
+              {children}
+            </Page>
+          </SwiperSlide>
+        )}
+      </>
     </Swiper>
   )}</>);
 }
