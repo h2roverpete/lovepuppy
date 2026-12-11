@@ -1,61 +1,61 @@
-import {Button} from "react-bootstrap";
+import {Button, OverlayTrigger, Tooltip} from "react-bootstrap";
 import {BsCheck, BsPencil, BsX} from "react-icons/bs";
+import {useSiteContext} from "../content/Site";
+import React from "react";
 
 /**
- * @typedef EditButtonProps
- * @property {boolean} editable
- * @property {boolean} editing
- * @property {callback} callback
- * @property {string} align
- * @property {boolean} showEditButton
- * @property {boolean} hidden
- * @property ref
- */
-
-/**
- * Display edit/confirm/cancel buttons when editable.
+ * Display edit/confirm/cancel buttons for an editable text element.
  *
- * @param {EditButtonProps} props
+ * @property {boolean} editing            Are we currently editing? (Controls display of edit vs cancel/commit)
+ * @property {EditCallback} callback      Callback to receive Edit Actions when buttons are pressed.
+ * @property {boolean} showEditButton     Show the edit button? (If false, only commit/cancel will be shown.)
+ * @property {boolean} hidden             Hide all the edit buttons?
+ * @property {string} [tooltip]           Tooltip text for edit button hover
+ *
  * @returns {JSX.Element}
  * @constructor
  */
-export default function EditButtons(props) {
+export default function EditButtons({editing, callback, showEditButton, tooltip, hidden}) {
+
+  const {siteData} = useSiteContext();
+
   return (
-    <>
-      {props.editable && (
-        <div
-          className={'EditButtons'}
-          hidden={props.hidden === true}
-          ref={props.ref}
+    <div
+      className={'EditButtons'}
+      hidden={hidden === true}
+    >
+      <Button
+        onClick={() => callback(EditAction.CONFIRM)}
+        variant={siteData?.SiteTheme}
+        size={'sm'}
+        className={`EditButton me-1 text-primary border-primary ${!editing ? ' d-none' : ''}`}
+      ><BsCheck/></Button>
+      <Button
+        onClick={() => callback(EditAction.CANCEL)}
+        variant={siteData?.SiteTheme}
+        size={'sm'}
+        className={`EditButton me-1 border-danger text-danger ${!editing ? ' d-none' : ''}`}
+      ><BsX/></Button>
+      {showEditButton && !editing && (
+        <OverlayTrigger
+          placement="left"
+          overlay={<Tooltip>{tooltip? <>{tooltip}</> : <>Edit text</>}</Tooltip>}
+          delay={{show: 1000}}
         >
           <Button
-            onClick={() => props.callback(EditAction.CONFIRM)}
-            variant={'secondary'}
+            onClick={() => callback(EditAction.EDIT)}
+            variant={siteData?.SiteTheme}
             size={'sm'}
-            className={`EditButton me-1 border text-primary border-primary btn-light ${!props.editing ? ' d-none' : ''}`}
-          ><BsCheck/></Button>
-          <Button
-            onClick={() => props.callback(EditAction.CANCEL)}
-            variant={'secondary'}
-            size={'sm'}
-            className={`EditButton me-1 border border-danger text-danger btn-light ${!props.editing ? ' d-none' : ''}`}
-          ><BsX/></Button>
-          {props.showEditButton && !props.editing && (
-            <Button
-              onClick={() => props.callback(EditAction.EDIT)}
-              variant={'secondary'}
-              size={'sm'}
-              className={`EditButton border btn-light`}
-            ><BsPencil/></Button>
-          )}
-        </div>
+            className={`EditButton`}
+          ><BsPencil/></Button>
+        </OverlayTrigger>
       )}
-    </>
+    </div>
   );
 }
 
 /**
- * Site permissions.
+ * Editing actions sent to callback.
  *
  * @enum {string}
  */

@@ -3,9 +3,11 @@ import {usePageContext} from "../content/Page";
 import React, {useEffect, useState} from "react";
 import {useSiteContext} from "../content/Site";
 import {useRestApi} from "../../api/RestApi";
-import {useFormEditor} from "./FormEditor";
-import {Button, Col, Form, Modal, Row} from "react-bootstrap";
-import {useEdit} from "./EditProvider";
+import {useFormData} from "./FormEditor";
+import {Col, Form, Modal, Row} from "react-bootstrap";
+import {Permission, Resource} from "../../auth/Permissions";
+import {useAuth} from "../../auth/AuthProvider";
+import CrudButtons from "./CrudButtons";
 
 /**
  * Show modal dialog to create a new page
@@ -16,13 +18,21 @@ import {useEdit} from "./EditProvider";
  */
 export default function NewPageModal({show, setShow}) {
 
-  const {canEdit} = useEdit();
   const {siteData, Outline, outlineData} = useSiteContext();
   const {pageData} = usePageContext();
   const {Pages, PageSections} = useRestApi();
   const navigate = useNavigate();
-  const {edits, FormData} = useFormEditor();
+  const formData = useFormData();
+  const {hasPermission} = useAuth();
+
   const [routes, setRoutes] = useState([]);
+  const [canEdit, setCanEdit] = useState(false);
+  const [updating, setUpdating] = useState(false);
+
+  useEffect(() => {
+    setCanEdit(hasPermission?.(Resource.SITE, Permission.EDIT));
+  }, [setCanEdit, hasPermission]);
+
   useEffect(() => {
     if (canEdit && outlineData && pageData) {
       const routeList = [];
@@ -41,7 +51,7 @@ export default function NewPageModal({show, setShow}) {
   }
 
   function isDataValid() {
-    return isValidTitle(edits.PageTitle) && isValidRoute(edits.PageRoute);
+    return isValidTitle(formData.edits.PageTitle) && isValidRoute(formData.edits.PageRoute);
   }
 
   function isValidTitle(title) {
@@ -53,43 +63,48 @@ export default function NewPageModal({show, setShow}) {
   }
 
   function insertNewPage() {
-    console.debug(`Insert new page...`);
+    setUpdating(true);
     Pages.insertOrUpdatePage({
       SiteID: siteData.SiteID,
       ParentID: 0,
-      PageTitle: edits.PageTitle,
-      NavTitle: edits.PageTitle,
-      PageRoute: edits.PageRoute,
-      PageHidden: edits.PageHidden,
+      PageTitle: formData.edits.PageTitle,
+      NavTitle: formData.edits.PageTitle,
+      PageRoute: formData.edits.PageRoute,
+      PageHidden: formData.edits.PageHidden,
     })
       .then((newPage) => {
-        console.debug(`Page inserted.`);
         PageSections.insertOrUpdatePageSection({
           PageID: newPage.PageID,
           ParentID: 0
-        }).then((newSection) => {
-          console.debug(`Page section inserted.`);
+        }).then(() => {
+          setUpdating(false);
           setShow?.(false);
-          FormData.revert();
+          formData.revert();
           Outline.addPage(newPage);
           navigate(newPage.PageRoute);
-        }).catch(e => console.error(`Error inserting new page section.`, e));
-      }).catch(e => console.error(`Error inserting new page.`, e));
+        }).catch(e => {
+          setUpdating(false);
+          console.error(`Error inserting new page section.`, e);
+        });
+      }).catch(e => {
+        setUpdating(false);
+      console.error(`Error inserting new page.`, e);
+    });
   }
 
-  function onCancel() {
-    FormData.revert();
+  function handleCancel() {
+    formData.revert();
     setShow?.(false);
   }
 
   return (
     <Modal
       show={show}
-      onHide={onCancel}
+      onHide={handleCancel}
       className={'Editor'}
     >
-      <Modal.Header><h5>New Page</h5></Modal.Header>
-      <Modal.Body>
+      <Modal.Body className={'Editor'}>
+        <h5>New Page</h5>
         <Row>
           <Form.Label
             htmlFor={'PageTitle'}
@@ -102,14 +117,14 @@ export default function NewPageModal({show, setShow}) {
           <Col>
             <Form.Control
               size={'sm'}
-              isValid={FormData.isTouched('PageTitle') && edits.PageTitle.length > 0}
-              isInvalid={FormData.isTouched('PageTitle') && edits.PageTitle.length === 0}
+              isValid={formData.isTouched('PageTitle') && formData.edits.PageTitle.length > 0}
+              isInvalid={formData.isTouched('PageTitle') && formData.edits.PageTitle.length === 0}
               id={'PageTitle'}
               name={'PageTitle'}
-              value={edits.PageTitle || ''}
+              value={formData.edits.PageTitle || ''}
               placeholder={'Title'}
               onChange={(e) => {
-                FormData.onDataChanged({name: 'PageTitle', value: e.target.value})
+                formData.onDataChanged({name: 'PageTitle', value: e.target.value})
               }}
             />
           </Col>
@@ -126,15 +141,15 @@ export default function NewPageModal({show, setShow}) {
           <Col>
             <Form.Control
               size={'sm'}
-              isValid={FormData.isTouched('PageRoute') && isValidRoute(edits.PageRoute)}
-              isInvalid={FormData.isTouched('PageRoute') && !isValidRoute(edits.PageRoute)}
+              isValid={formData.isTouched('PageRoute') && isValidRoute(formData.edits.PageRoute)}
+              isInvalid={formData.isTouched('PageRoute') && !isValidRoute(formData.edits.PageRoute)}
               id={'PageRoute'}
               name={'PageRoute'}
               placeholder={'/page'}
               type="text"
-              value={edits.PageRoute || ''}
+              value={formData.edits.PageRoute || ''}
               onChange={(e) => {
-                FormData.onDataChanged({name: 'PageRoute', value: e.target.value})
+                formData.onDataChanged({name: 'PageRoute', value: e.target.value})
               }}
             />
           </Col>
@@ -150,31 +165,22 @@ export default function NewPageModal({show, setShow}) {
               className={'form-control-sm'}
               id={'PageHidden'}
               label={'Hide page from site navigation'}
-              checked={edits.PageHidden === true}
+              checked={formData.edits.PageHidden === true}
               onChange={(e) => {
-                FormData.onDataChanged({name: 'PageHidden', value: e.target.checked})
+                formData.onDataChanged({name: 'PageHidden', value: e.target.checked})
               }}
             />
           </Col>
         </Row>
+        <CrudButtons
+          size={'sm'}
+          isDataValid={isDataValid}
+          onUpdate={insertNewPage}
+          type={'Page'}
+          onCancel={handleCancel}
+          updating={updating}
+        />
       </Modal.Body>
-      <Modal.Footer>
-        <Button
-          size={'sm'}
-          variant={"secondary"}
-          onClick={onCancel}
-        >
-          Cancel
-        </Button>
-        <Button
-          size={'sm'}
-          variant="primary"
-          disabled={!isDataValid()}
-          onClick={insertNewPage}
-        >
-          Create New Page
-        </Button>
-      </Modal.Footer>
     </Modal>
   );
 }
