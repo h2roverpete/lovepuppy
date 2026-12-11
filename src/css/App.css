@@ -1,3 +1,8 @@
+/*
+ * NOTE: modify index.css to style the appearance of the static
+ * <body> and <div id="root"> tags before JS loads
+ */
+
 @font-face {
   font-family: 'GoodDog';
   src: url('../fonts/good-dog.ttf'), /* IE9 Compat Modes */ url('../fonts/good-dog.ttf') format('truetype'); /* Safari, Android, iOS */
@@ -13,361 +18,94 @@
   src: url('../fonts/emma-script.ttf'), /* IE9 Compat Modes */ url('../fonts/emma-script.ttf') format('truetype'); /* Safari, Android, iOS */
 }
 
-/* Outer container and background */
-.Site {
-  width: 100vw;
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  justify-content: start;
-  flex: 1;
+:root {
+  --navbar-height: 160px; /* height of navigation bar, for positioning scrollable page content below */
+  --page-max-width: 768px; /* variable for max width of page content and navigation */
+  --breadcrumb-delimiter: "»"; /* Inserted between navigation levels in breadcrumb display */
+  --page-background-color: rgb(236, 247, 219); /* page content background */
+  --hilight-color: #f26222;
+  --text-color: #5A7335;
+  --text-color-light: #9fb185;
+  --navigation-color: rgb(194, 205, 167);
+  --page-background-color-medium: rgb(166, 177, 143);
+  --page-background-color-dark: rgb(145, 158, 119);
 }
 
-.swiper {
-  width: 100vw;
-  max-width: 768px;
-  height: 100dvh;
+div.Site {
+  background-color: var(--page-background-color);
+  color: var(--text-color);
+  align-items: start !important;
 }
 
-.swiper-slide {
-  width: 100%;
-  min-height: 100dvh;
+button.btn-primary {
+  background-color: var(--hilight-color) !important;
+  border-color: var(--hilight-color) !important;
 }
 
-/* Middle content section, add width constraints here */
-.Page {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  flex: 1;
-  min-height: 100dvh;
-  height: 100%;
-  overflow: scroll;
-}
-
-.NavBarWrapper {
-  background-color: #829960;
-  background-image: url('../assets/ricochet.jpg');
-  background-repeat: no-repeat;
-  background-size: 100vw;
-  background-position-y: -20vw;
-  height: 160px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: start;
-  width: 100%;
-  position: fixed;
-  z-index: 1100;
-}
-
-.Logo {
-  align-self: start;
-  justify-self: start;
-  margin-left: 10px;
-  height: 110px;
-}
-
-/* Navigation bar outer container */
-.NavBar.navbar {
-  width: 100vw;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: start;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.0), rgba(0, 0, 0, 0.5));
-  border-bottom: 1px solid white;
-  min-height: 46px;
-}
-
-/* Navigation bar inner elements, allows for custom alignment/layout */
-.NavBarContents.container-fluid {
-  padding: 0;
-  align-self: flex-start;
-}
-
-/* Navbar branding text */
-.navbar-brand {
-  height: 40px;
-}
-
-/* Navbar toggle button */
-.navbar .navbar-toggler {
-  background-color: #8e9f7344;
-  border-color: #e9f7d8;
-  color: #e9f7d8;
-}
-
-div.AddPageMenu.Editor.dropdown {
-  right: 10px;
-}
-
-/* Navbar dropdown submenus */
-.navbar .dropdown-menu {
-  background-color: #8e9f73;
-  border-color: #e9f7d8;
-  color: #e9f7d8;
-  padding: 10px;
-  font-size: 14pt;
-}
-
-/* active dropdowns */
-a#nav-dropdown-active.dropdown-toggle.nav-link{
-  color: white;
-}
-
-/* Active pages displayed in dropdowns */
-.navbar-nav .dropdown-menu a.active.dropdown-item {
-  color: white;
-  background-color: transparent;
-}
-
-/* Navbar link hover */
-.navbar .nav-link:hover
-{
-  color: white;
-}
-
-/* Navbar dropdown hover */
-.navbar .dropdown-item:hover {
-  color: white;
-  background-color: #00000033;
-}
-
-/* Navbar navigation links */
-.navbar .nav-link:focus,
-.navbar .nav-link,
-.navbar .navbar-brand {
-  font-family: "EmmaScript", cursive;
-  font-size: 22pt;
-  color: #e9f7d8;
-  text-shadow: 1px 1px 2px black;
-  line-height: 100%;
-  display: flex;
-  align-items: center;
-  margin-left: 10px;
-  padding-bottom: 0;
-  margin-bottom: 5px;
-}
-
-/* Dropdown navigation links */
-.navbar .navbar-nav .dropdown-menu .dropdown-item {
-  color: #e9f7d8;
-}
-
-/* Navbar current page in navigation links */
-.navbar .navbar-brand.active,
-.navbar .navbar-nav .nav-link.active,
-.navbar .navbar-nav .nav-link.show {
-  color: white;
-}
-
-
-/* Page content container, uses flex:1 to fill page height */
-div .PageContent.container-fluid {
-  padding: 170px 20px 20px 20px;
-  color: #5A7335;
-  font-family: Arial, Tahoma, Verdana, sans-serif;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  max-width: 768px; /** bootstrap lg boundary */
-  margin: 0;
-  font-size: 14pt;
-  line-height: 160%;
-}
-
-.Breadcrumbs,
-.PageNavigation,
-.Copyright {
-  color: #a1b583;
-  font-size: 12pt;
-  max-width: 768px;
-  width: 100%;
-}
-
-div.PageNavigation {
-  padding: 0 10px 10px 10px;
-}
-
-div.Copyright {
-  padding: 0 10px 10px 0;
-}
-
-
-.PageNavigation a {
-  color: #f26222;
-  text-decoration: none;
-}
-
-.PageNavigation a:hover {
-  color: #ff9159;
-  text-decoration: none;
-}
-
-/* Main title */
 h1.PageTitle {
-  font-family: "GoodDog", "Comic Sans MS", sans-serif;
-  font-size: 36pt;
+  font-family: "GoodDog", sans-serif;
+  font-size: 3em !important;
   font-weight: normal;
-  color: #f26222;
+  color: var(--hilight-color);
   text-shadow: 1px 1px 1px #00000066;
   letter-spacing: 0.03em;
   line-height: 100%;
   margin-bottom: 20px;
 }
 
-div.PageSection {
-  margin-bottom: 20px;
-}
-
-
-/* Subheads */
 h2.SectionTitle {
-  font-family: "GoodDog", "Comic Sans MS", sans-serif;
-  font-size: 30pt;
+  font-family: "GoodDog", sans-serif;
+  font-size: 2.2em !important;
   font-weight: normal;
-  color: #f26222;
+  color: var(--hilight-color);
   text-shadow: 1px 1px 1px #00000066;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
+  line-height: 100%;
 }
 
-/* Uncontained list items need margin correction */
-li {
-  margin-left: 20px;
+.PageSection a {
+  color: var(--hilight-color);
 }
 
-ul {
-  margin-left: -20px;
+div.PageNavigation {
+  margin-left: 0 !important;
 }
 
-ol {
-  margin-left: -20px;
+.PageNavigation div.nav-item {
+  color: var(--hilight-color);
 }
 
-div.SectionText a,
-div.SectionText a:active,
-div.SectionText a:visited {
-  color: #f26222;
-  text-decoration: none;
+.PageNavigation div.nav-item:hover {
+  color: var(--page-background-color);
+  background-color: var(--hilight-color);
 }
 
-div.SectionText a:hover {
-  color: #ff9159;
+ol.breadcrumb {
+  border: none;
+  padding: 0;
+  color: var(--text-color-light);
 }
 
-/* Content images */
-div.SectionImage img {
-  border: 1px solid #D1E7B8;
-  box-shadow: 1px 1px 6px #00000066;
+li.breadcrumb-item::before {
+  color: var(--text-color-light) !important;
+  translate: 0 -1px;
 }
 
-/* Copyright notice */
-.Copyright {
-  font-size: 10pt;
-  line-height: 120%;
-  text-align: right;
-  margin: 0 10px 10px 0;
+div.SectionImageFrame {
+  border: 8px solid white;
+  box-shadow: 1px 1px 4px #00000044;
 }
 
-.BottomBanner {
-  width: 100%;
-  height: 49px;
-  border-top: 2px solid white;
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-  text-align: center;
-  color: #e9f7d8;
-  line-height: 120%;
-  background-image: url('../assets/bottombanner.jpg');
-  background-repeat: repeat-x;
+
+/* bootstrap sm width */
+@media (min-width: 576px) {
+
 }
-
-@media (max-width: 400px) {
-
-  .NavBarWrapper {
-    background-position-x: -80px;
-  }
-}
-
-@media (max-width: 576px) {
-
-  .NavBarWrapper {
-    background-size: 576px;
-  }
-
-  div.PageContent.container-fluid {
-    font-size: 12pt;
-  }
-
-  div.SectionText {
-    line-height: 150%;
-  }
-
-  h1.PageTitle {
-    font-size: 30pt;
-    margin-bottom: 10px;
-  }
-
-  h2.SectionTitle {
-    font-size: 24pt;
-    margin-bottom: 10px;
-  }
-
-  div.PageNavigation {
-    font-size: 12pt;
-  }
-
-  div.Breadcrumbs {
-    font-size: 12pt;
-  }
-}
-
-/* bootstrap xs-sm width */
-@media (max-width: 768px) {
-
-  /* Navbar dropdown submenus */
-  .navbar .dropdown-menu {
-    background-color: #8e9f7344;
-  }
-
-  .NavBarWrapper {
-    justify-content: flex-start;
-    height: auto;
-    background-size: 768px;
-    background-position-y: -10vw;
-  }
-
-  div .PageContent.container-fluid {
-    padding: 95px 15px 15px 15px;
-  }
-
-  .NavBar.navbar {
-    padding: 20px;
-  }
-
-  .NavBarBrandIcon {
-    height: 60px;
-  }
-
-  div.navbar-nav {
-    margin-top: 20px;
-  }
-
-  a.nav-link {
-    margin: 10px 0;
-    padding: 0;
-  }
-}
-
 
 /* bootstrap md width */
-@media (min-width: 768px) {
-  .div.NavBarWrapper {
-    height: auto;
+@media (max-width: 768px) {
+  :root {
+    --navbar-height: 71px !important;
   }
 }
 

@@ -1,6 +1,6 @@
 html {
-  width: 100%;
-  min-height: 100%;
+  width: 100vw;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -8,18 +8,20 @@ html {
 }
 
 body {
-  width: 100%;
+  width: 100vw;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex:1;
+  background-color: rgb(236,247,219);
+}
+
+#root {
+  width: 100vw;
   display: flex;
   flex-direction: column;
   align-items: center;
   flex:1;
 }
 
-#root {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  flex:1;
-  background-color: #e9f7d8;
-}

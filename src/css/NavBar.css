@@ -1,0 +1,125 @@
+nav.NavBar {
+  align-items: end !important;
+  background-color: black !important;
+  font-family: EmmaScript, sans-serif;
+  font-size: 1.8rem;
+  background-image: url('../assets/ricochet.jpg');
+  background-repeat: no-repeat;
+  background-size: 100vw;
+  background-position-y: -20vw;
+  border-bottom: white solid 1px;
+}
+
+div.NavBarContents {
+  max-width: 100dvw !important;
+  height: 100%;
+  background: linear-gradient(to top, #000a, transparent);
+}
+
+button.navbar-toggler:hover,
+button.navbar-toggler.collapsed:hover,
+button.navbar-toggler {
+  border-color: var(--navigation-color);
+  background-color: rgba(194, 205, 167, 0.5) !important;
+}
+
+button.navbar-toggler.collapsed {
+  border-color: var(--navigation-color);
+  background-color: transparent !important;
+}
+
+button.navbar-toggler:focus {
+  box-shadow: none;
+}
+
+.navbar-toggler.collapsed .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgb(194, 205, 167)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+}
+
+.navbar-toggler .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgb(194, 205, 167)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
+}
+
+div.navbar-collapse {
+  margin-top: 20px;
+}
+
+div.NavBarBrandIcon {
+  position: absolute;
+  left: 20px;
+  top: 0;
+  width: 150px;
+  height: 150px;
+  background-image: url('../assets/logo.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+div.NavBarBrandIcon img {
+  width: 150px;
+}
+
+a.nav-link {
+  color: var(--navigation-color) !important;
+  text-shadow: 1px 1px 0 black;
+  padding: 0 12px;
+}
+
+a.dropdown-toggle::after {
+  translate: 0 70%;
+  scale: 0.8;
+}
+
+a.nav-link.show,
+a.nav-link:hover {
+  color: white !important;
+}
+
+a.nav-link.active {
+  color: white !important;
+}
+
+div.UserName {
+  display:none;
+}
+
+div.dropdown-menu {
+  margin-top: 0 !important;
+  background-color: var(--page-background-color-dark) !important;
+  font-family: var(--bs-body-font-family), sans-serif !important;
+  padding: 0 !important;
+  border: white solid 1px;
+}
+
+.dropdown-item {
+  font-size: 1rem !important;
+  color: white !important;
+  font-weight: bolder !important;
+}
+
+.dropdown-item:hover,
+.dropdown-item.active {
+  background-color: var(--page-background-color-medium) !important;
+}
+
+@media (max-width: 768px) {
+  div.NavBarBrandIcon {
+    position: absolute;
+    left: 10px;
+    top: 5px;
+    width: 120px;
+    height: 150px;
+    background-image: url('../assets/logo-sm.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+  }
+  nav.NavBar {
+    align-items: start !important;
+  }
+  div.NavBarContents {
+    padding: 15px;
+  }
+  div.nav-item.dropdown {
+    margin-right:auto !important;
+  }
+}
