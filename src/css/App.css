@@ -94,6 +94,7 @@ li.breadcrumb-item::before {
 div.SectionImageFrame {
   border: 8px solid white;
   box-shadow: 1px 1px 4px #00000044;
+  box-sizing: content-box;
 }
 
 
