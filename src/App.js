@@ -1,11 +1,10 @@
-import './css/App.css';
-import './css/NavBar.css';
-import "bootstrap/scss/bootstrap.scss";
-
 import Site from "framework/ui/content/Site";
 import MyPage from "./MyPage";
 import React from "react";
 import FrameworkApp from "framework/FrameworkApp";
+import './css/App.css';
+import './css/NavBar.css';
+import './css/ImageBorders.css'
 
 /**
  * Wraps the Site component in the framework dependencies

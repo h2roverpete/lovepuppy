@@ -1,6 +1,6 @@
 nav.NavBar {
   align-items: end !important;
-  background-color: black !important;
+  background-color: var(--dropdown-bg-color) !important;
   font-family: EmmaScript, sans-serif;
   font-size: 1.8rem;
   background-image: url('../assets/ricochet.jpg');
@@ -11,37 +11,40 @@ nav.NavBar {
 }
 
 div.NavBarContents {
-  max-width: 100dvw !important;
-  height: 100%;
+  /*max-width: 100dvw !important;*/
+  position: relative;
+  height: var(--navbar-height);
   background: linear-gradient(to top, #000a, transparent);
+  border-left: rgba(145, 158, 119, 0.3) solid 1px;
+  border-right: rgba(0, 0, 0, 0.5) solid 1px;
 }
 
-button.navbar-toggler:hover,
-button.navbar-toggler.collapsed:hover,
-button.navbar-toggler {
+.NavBar button.navbar-toggler:hover,
+.NavBar button.navbar-toggler.collapsed:hover,
+.NavBar button.navbar-toggler {
   border-color: var(--navigation-color);
   background-color: rgba(194, 205, 167, 0.5) !important;
 }
 
-button.navbar-toggler.collapsed {
+.NavBar button.navbar-toggler.collapsed {
   border-color: var(--navigation-color);
   background-color: transparent !important;
 }
 
-button.navbar-toggler:focus {
+.NavBar button.navbar-toggler:focus {
   box-shadow: none;
 }
 
-.navbar-toggler.collapsed .navbar-toggler-icon {
+.NavBar .navbar-toggler.collapsed .navbar-toggler-icon {
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgb(194, 205, 167)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
 }
 
-.navbar-toggler .navbar-toggler-icon {
+.NavBar .navbar-toggler .navbar-toggler-icon {
   background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgb(194, 205, 167)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e") !important;
 }
 
-div.navbar-collapse {
-  margin-top: 20px;
+.NavBar div.navbar-collapse {
+  margin-top: auto; /* bottom of NavBarContainer */
 }
 
 div.NavBarBrandIcon {
@@ -59,47 +62,48 @@ div.NavBarBrandIcon img {
   width: 150px;
 }
 
-a.nav-link {
+.NavBar a.nav-link {
   color: var(--navigation-color) !important;
   text-shadow: 1px 1px 0 black;
   padding: 0 12px;
 }
 
-a.dropdown-toggle::after {
+.NavBar a.dropdown-toggle::after {
   translate: 0 70%;
   scale: 0.8;
 }
 
-a.nav-link.show,
-a.nav-link:hover {
+.NavBar a.nav-link.show,
+.NavBar a.nav-link:hover {
   color: white !important;
 }
 
-a.nav-link.active {
+.NavBar a.nav-link.active {
   color: white !important;
 }
 
-div.UserName {
-  display:none;
+.NavBar div.UserName {
+  display: none;
 }
 
-div.dropdown-menu {
+.NavBar ul.dropdown-menu,
+.NavBar div.dropdown-menu {
   margin-top: 0 !important;
-  background-color: var(--page-background-color-dark) !important;
+  background-color: var(--dropdown-bg-color) !important;
   font-family: var(--bs-body-font-family), sans-serif !important;
   padding: 0 !important;
-  border: white solid 1px;
+  border: var(--page-background-color) solid 1px;
 }
 
-.dropdown-item {
+.NavBar .dropdown-item {
   font-size: 1rem !important;
   color: white !important;
   font-weight: bolder !important;
 }
 
-.dropdown-item:hover,
-.dropdown-item.active {
-  background-color: var(--page-background-color-medium) !important;
+.NavBar .dropdown-item:hover,
+.NavBar .dropdown-item.active {
+  background-color: var(--dropdown-highlight-color) !important;
 }
 
 @media (max-width: 768px) {
@@ -109,17 +113,28 @@ div.dropdown-menu {
     top: 5px;
     width: 120px;
     height: 150px;
+    translate: 0 0;
     background-image: url('../assets/logo-sm.png');
     background-size: contain;
     background-repeat: no-repeat;
   }
+
+  div.navbar-nav {
+    margin-top: 20px;
+  }
+
   nav.NavBar {
     align-items: start !important;
+    background-color: rgb(19,23,12) !important;
   }
+
   div.NavBarContents {
-    padding: 15px;
+    padding: 12px;
+    height: unset;
+    min-height: var(--navbar-height);
   }
-  div.nav-item.dropdown {
-    margin-right:auto !important;
+
+  .NavBar div.nav-item.dropdown {
+    margin-right: auto !important;
   }
 }

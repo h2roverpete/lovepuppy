@@ -1,0 +1,35 @@
+/* CSS template for applying borders to site images and galleries */
+
+/* image border & drop shadow */
+div.GallerySwiper,
+.SectionImage {
+  border: 8px white solid;
+  box-shadow: 3px 3px 8px #00000033;
+}
+
+/* extra room for image drop shadow */
+div.GalleryFrame,
+div.SectionImageFrame {
+  padding: 4px 8px 8px 4px !important;
+}
+
+/* remove border when fullscreen */
+.Fullscreen div.GallerySwiper,
+.Fullscreen .SectionImage {
+  border: none;
+  box-shadow: none;
+}
+
+/* remove extra padding when fullscreen */
+div.GalleryFrame.Fullscreen,
+div.SectionImageFrame.Fullscreen {
+  padding: 0;
+}
+
+/* adjust image controls to account for border */
+div.ImageControls {
+  top: 15px !important;
+  left: 15px !important;
+  bottom: 15px !important;
+  right: 15px !important;
+}

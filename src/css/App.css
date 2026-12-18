@@ -19,84 +19,87 @@
 }
 
 :root {
+  /* framework */
   --navbar-height: 160px; /* height of navigation bar, for positioning scrollable page content below */
   --page-max-width: 768px; /* variable for max width of page content and navigation */
   --breadcrumb-delimiter: "»"; /* Inserted between navigation levels in breadcrumb display */
   --page-background-color: rgb(236, 247, 219); /* page content background */
-  --hilight-color: #f26222;
-  --text-color: #5A7335;
-  --text-color-light: #9fb185;
+  --page-background-color-dark: rgb(207, 218, 191); /* page content background */
+
+  /* navbar */
   --navigation-color: rgb(194, 205, 167);
-  --page-background-color-medium: rgb(166, 177, 143);
-  --page-background-color-dark: rgb(145, 158, 119);
+  --dropdown-highlight-color: rgb(166, 177, 143);
+  --dropdown-bg-color: rgb(145, 158, 119);
+
+  /* bottom bar */
+  --bottom-bar-height: 50px;
+
+  /* bootstrap css overrides */
+  --bs-body-color: #5A7335 !important;
+  --bs-link-color: rgb(242, 98, 34) !important;
+  --bs-link-color-rgb: 242, 98, 34 !important;
+  --bs-heading-color: #f26222 !important;
+  --bs-primary: #f26222 !important;
+}
+
+/* primary buttons for editor and user input */
+.btn-primary {
+  border-color: rgb(242, 98, 34) !important;
+  --bs-btn-bg: rgb(242, 98, 34) !important;
+  --bs-btn-hover-bg: rgb(227, 70, 0) !important;
+  --bs-btn-disabled-bg: rgb(242, 98, 34) !important;
 }
 
 div.Site {
-  background-color: var(--page-background-color);
-  color: var(--text-color);
-  align-items: start !important;
+  background-color: var(--page-background-color-dark);
 }
 
-button.btn-primary {
-  background-color: var(--hilight-color) !important;
-  border-color: var(--hilight-color) !important;
+div.Page {
+  background-color: var(--page-background-color);
 }
 
 h1.PageTitle {
   font-family: "GoodDog", sans-serif;
-  font-size: 3em !important;
+  font-size: 2.5em !important;
   font-weight: normal;
-  color: var(--hilight-color);
   text-shadow: 1px 1px 1px #00000066;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.01em;
   line-height: 100%;
   margin-bottom: 20px;
 }
 
 h2.SectionTitle {
   font-family: "GoodDog", sans-serif;
-  font-size: 2.2em !important;
+  font-size: 2em !important;
   font-weight: normal;
-  color: var(--hilight-color);
   text-shadow: 1px 1px 1px #00000066;
   letter-spacing: 0.03em;
   line-height: 100%;
 }
 
-.PageSection a {
-  color: var(--hilight-color);
+/* hide breadcrumb border */
+ol.breadcrumb {
+  border:none !important;
+  padding: 0 !important;
+}
+
+div.Page {
+  margin-bottom: var(--bottom-bar-height);
 }
 
 div.PageNavigation {
-  margin-left: 0 !important;
+  bottom: var(--bottom-bar-height);
 }
 
-.PageNavigation div.nav-item {
-  color: var(--hilight-color);
+div.BottomBar {
+  height: var(--bottom-bar-height);
+  position: absolute;
+  bottom: 0;
+  border-top: 3px black solid;
+  background-image: url('../assets/bottombanner.jpg');
+  width: 100dvw;
+  max-width: var(--page-max-width);
 }
-
-.PageNavigation div.nav-item:hover {
-  color: var(--page-background-color);
-  background-color: var(--hilight-color);
-}
-
-ol.breadcrumb {
-  border: none;
-  padding: 0;
-  color: var(--text-color-light);
-}
-
-li.breadcrumb-item::before {
-  color: var(--text-color-light) !important;
-  translate: 0 -1px;
-}
-
-div.SectionImageFrame {
-  border: 8px solid white;
-  box-shadow: 1px 1px 4px #00000044;
-  box-sizing: content-box;
-}
-
 
 /* bootstrap sm width */
 @media (min-width: 576px) {
@@ -107,6 +110,7 @@ div.SectionImageFrame {
 @media (max-width: 768px) {
   :root {
     --navbar-height: 71px !important;
+    --bottom-bar-height: 0;
   }
 }
 
