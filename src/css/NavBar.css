@@ -65,7 +65,7 @@ div.NavBarBrandIcon img {
 .NavBar a.nav-link {
   color: var(--navigation-color) !important;
   text-shadow: 1px 1px 0 black;
-  padding: 0 12px;
+  padding: 0 0.7rem !important;
 }
 
 .NavBar a.dropdown-toggle::after {
@@ -82,8 +82,19 @@ div.NavBarBrandIcon img {
   color: white !important;
 }
 
+/* hide user name because there's not enough room */
 .NavBar div.UserName {
   display: none;
+}
+
+/* adjust menu position with user name hidden */
+.UserMenuContainer {
+  margin-top: auto;
+}
+
+/* adjust menu position with user name hidden */
+.NavBar .UserMenu svg {
+  margin-bottom: 12px !important;
 }
 
 .NavBar ul.dropdown-menu,
