@@ -6,7 +6,7 @@ import PageSwiper from "framework/ui/content/PageSwiper";
 import Breadcrumbs from "framework/ui/content/Breadcrumbs";
 import PageNavigation from "framework/ui/content/PageNavigation";
 
-const Logo = () => <img src={''}/>
+const Logo = () => <img/>
 /**
  * Component for site-specific page contents.
  * Customize as needed with all the page elements.

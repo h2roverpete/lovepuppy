@@ -109,7 +109,7 @@ div.BottomBar {
 /* bootstrap md width */
 @media (max-width: 768px) {
   :root {
-    --navbar-height: 71px !important;
+    --navbar-height: 65px !important;
     --bottom-bar-height: 0;
   }
 }
