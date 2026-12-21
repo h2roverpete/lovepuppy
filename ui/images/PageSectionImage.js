@@ -9,6 +9,7 @@ import {createPortal} from "react-dom";
 import {DropState} from "../editor/FileDropTarget";
 import GalleryDropTarget from "../gallery/GalleryDropTarget";
 import {Spinner} from "react-bootstrap";
+import {ParallaxImage} from "./ParallaxImage";
 
 const FileDropTarget = lazy(() => import("../editor/FileDropTarget"));
 const PageSectionImageMenu = lazy(() => import("./PageSectionImageMenu"));
@@ -98,9 +99,6 @@ export default function PageSectionImage(
     imageDivClassName += ` col-sm-${w} above ${pageSectionData.ImageAlign}`;
   }
 
-  // set the aspect ratio to reserve space for the image
-  imageDivStyle['--aspect-ratio'] = getAspectRatio();
-
   if (pageSectionData.HideImageFrame) {
     // hide frame for this instance of the image
     imageDivStyle.border = 'none';
@@ -109,15 +107,13 @@ export default function PageSectionImage(
     imageStyle.boxShadow = 'none';
   }
 
-  if (pageSectionData.ImageAspectRatio?.length) {
-    // enforce aspect ratio and object fit
-    imageDivStyle.aspectRatio = pageSectionData.ImageAspectRatio;
-    imageDivStyle.width = `min(100cqw, calc(100cqh * ${eval(pageSectionData.ImageAspectRatio)}%))))`;
-    imageStyle.objectFit = pageSectionData.ImageObjectFit;
-  }
+  // follow image aspect ratio
+  imageDivStyle.aspectRatio = getAspectRatio();
+  imageStyle.aspectRatio = getAspectRatio();
 
-  if (pageSectionData.ImageParallax) {
-    imageClassName += ` ParallaxImage`;
+  if (pageSectionData.ImageAspectRatio?.length) {
+    // set object fit if aspect ratio is explicit
+    imageStyle.objectFit = pageSectionData.ImageObjectFit;
   }
 
   if (fullscreenApi?.isFullscreen) {
@@ -197,13 +193,12 @@ export default function PageSectionImage(
 
   const sectionImage = useMemo(() => <>
     {siteData && pageSectionData && <>{pageSectionData.ImageParallax ?
-      <div
+      <ParallaxImage
         className={imageClassName}
-        style={{
-          ...imageStyle,
-          backgroundImage: `url('${siteData?.SiteRootUrl}/images/${pageSectionData.SectionImage}')`
-        }}
+        imageUrl={`${siteData?.SiteRootUrl}/images/${pageSectionData.SectionImage}`}
         ref={imageRef}
+        speed={0.25}
+        scrollSelector={`.PageContent.Page${pageSectionData.PageID}`}
       />
       :
       <img
