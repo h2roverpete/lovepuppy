@@ -489,6 +489,11 @@ div.SiteEditor {
   z-index:10 !important; /* keep above relative-positioned table cells */
 }
 
+/* cursor for editable table rows */
+.Editor tr.EditableRow {
+  cursor: pointer;
+}
+
 /* hide edit pencil in editable rows of editor tables */
 .Editor tr.EditableRow svg.EditPencil {
   visibility: hidden;
