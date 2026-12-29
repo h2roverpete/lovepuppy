@@ -407,6 +407,12 @@ div.Editor.EmptyElement {
   font-size: 1.2rem;
   overflow: hidden;
   color: var(--bs-dark);
+  padding: 20px;
+}
+
+.Editor .DropFile .DropFileContent {
+  padding: 20px;
+  pointer-events: none;
 }
 
 /* site editor */

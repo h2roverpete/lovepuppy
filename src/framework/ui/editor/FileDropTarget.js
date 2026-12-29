@@ -283,7 +283,7 @@ export function FileDropTarget({ref, onFileSelected, onFilesSelected, onError, m
         multiple={multiple}
       />
       <div
-        style={{pointerEvents: 'none', paddingLeft: '20px', paddingRight: '20px'}}
+        className={`DropFileContent`}
       >
         {renderContent()}
       </div>
