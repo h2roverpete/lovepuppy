@@ -7,7 +7,7 @@ import {useNavigate} from "react-router";
 import {useAuth} from "./AuthProvider";
 import {useCookies} from "react-cookie";
 import {useRestApi} from "../api/RestApi";
-import {Button, Col, Form, Row, Spinner} from "react-bootstrap";
+import {Col, Form, Row} from "react-bootstrap";
 import {isValidEmail, isValidPassword} from "../util/Validators";
 import SpinnerButton from "../ui/editor/SpinnerButton";
 
@@ -44,7 +44,7 @@ export default function Login() {
         navigate('/');
       }
     }
-  }, [isAuthenticated, navigate])
+  }, [isAuthenticated, navigate, currentUser]);
 
   const fetchingToken = useRef(false); // prevent double fetch of token
   useEffect(() => {

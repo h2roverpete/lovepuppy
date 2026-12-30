@@ -25,28 +25,49 @@ export default function IVSPlayer({data, url, replayAvailable}) {
   const videoRef = useRef(/** @type HTMLVideoElement */ null);
   const workerRef = useRef(null);
 
-  useEffect(() => {
-    return () => {
-      // delete player on unload
-      deletePlayer();
-    }
-  }, []);
+  let onStreamEnded; /* forward declaration */
 
-  useEffect(() => {
-    if (playerRef.current && !streamInfo && !url) {
-      // delete player if no source available
-      deletePlayer();
+  const deletePlayer = useCallback(() => {
+    if (playerRef.current) {
+      playerRef.current.pause();
+      playerRef.current.removeEventListener(PlayerState.ENDED, onStreamEnded)
+      playerRef.current.delete();
+      playerRef.current = null;
     }
-  }, [playerRef, streamInfo, url])
+    if (videoRef.current) {
+      // detach src from video element
+      videoRef.current.pause();
+      videoRef.current.removeAttribute('src');
+      videoRef.current.load();
+    }
+    if (workerRef.current) {
+      workerRef.current.terminate();
+      workerRef.current = null;
+    }
+  }, [videoRef, playerRef, workerRef, onStreamEnded]);
 
-  const onStreamEnded = useCallback(() => {
+  onStreamEnded = useCallback(() => {
     // delay clearing the stream to allow server side status to change
     setTimeout(() => {
       // handle stream ended event
       setStreamInfo(null);
       deletePlayer();
     }, 1000);
-  }, []);
+  }, [deletePlayer]);
+
+  useEffect(() => {
+    return () => {
+      // delete player on unload
+      deletePlayer();
+    }
+  }, [deletePlayer]);
+
+  useEffect(() => {
+    if (playerRef.current && !streamInfo && !url) {
+      // delete player if no source available
+      deletePlayer();
+    }
+  }, [deletePlayer, streamInfo, url])
 
   const createPlayer = useCallback(() => {
     if (!playerRef.current) {
@@ -77,25 +98,6 @@ export default function IVSPlayer({data, url, replayAvailable}) {
       playerRef.current.attachHTMLVideoElement(videoRef.current);
     }
   }, [videoRef, playerRef, onStreamEnded]);
-
-  function deletePlayer() {
-    if (playerRef.current) {
-      playerRef.current.pause();
-      playerRef.current.removeEventListener(PlayerState.ENDED, onStreamEnded)
-      playerRef.current.delete();
-      playerRef.current = null;
-    }
-    if (videoRef.current) {
-      // detach src from video element
-      videoRef.current.pause();
-      videoRef.current.removeAttribute('src');
-      videoRef.current.load();
-    }
-    if (workerRef.current) {
-      workerRef.current.terminate();
-      workerRef.current = null;
-    }
-  }
 
   useEffect(() => {
     if (!streamInfo && data) {

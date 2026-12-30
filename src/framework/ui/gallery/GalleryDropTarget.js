@@ -28,9 +28,9 @@ export default function GalleryDropTarget({galleryData, galleryId, onPhotosAdded
     if (!gallery && galleryId) {
       Galleries.getGallery(galleryId).then((result) => {
         setGallery(result);
-      }).catch(error => showErrorAlert(`Error laoding gallery.`,error));
+      }).catch(error => showErrorAlert(`Error loading gallery.`,error));
     }
-  }, [galleryId, gallery, setGallery]);
+  }, [galleryId, gallery, setGallery, showErrorAlert, Galleries]);
 
   function uploadFile(file) {
     console.debug(`Uploading photo...`);

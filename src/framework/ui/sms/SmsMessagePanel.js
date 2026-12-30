@@ -1,7 +1,7 @@
 import {useEffect, useMemo, useRef, useState} from "react";
 import {useRestApi} from "../../api/RestApi";
 import {useSiteContext} from "../content/Site";
-import {Button, Modal, ModalBody, Spinner} from "react-bootstrap";
+import {Button, Modal, ModalBody} from "react-bootstrap";
 import SmsMessagePreview from "./SmsMessagePreview";
 import SmsLogEntryList from "./SmsLogEntryList";
 import {useAuth} from "../../auth/AuthProvider";

@@ -1,5 +1,5 @@
 import {useSiteContext} from "../content/Site";
-import {lazy, useRef, Suspense, useState, useMemo} from "react";
+import {lazy, useRef, useState, useMemo, useCallback} from "react";
 import {useTouchContext} from "../../util/TouchProvider";
 import './PageSectionImage.css';
 import SectionImageGallery from "../gallery/SectionImageGallery";
@@ -57,17 +57,22 @@ export default function PageSectionImage(
    *
    * @returns {number|string} Image width in Bootstrap columns, or 0 if data is undefined.
    */
-  function getImageWidth() {
+  const getImageWidth = useCallback(() => {
     if (pageSectionData) {
       return pageSectionData.ImageWidth > 0 ? pageSectionData.ImageWidth : pageSectionData.ImagePosition === 'beside' ? 7 : 'auto';
     } else {
       return 'auto';
     }
-  }
+  }, [pageSectionData]);
 
-  function getAspectRatio() {
+  /**
+   * Get image aspect ratio.
+   *
+   * @returns {string}
+   */
+  const getAspectRatio = useCallback(() => {
     if (pageSectionData?.ImageAspectRatio) {
-      // force aspect ratio
+      // forced aspect ratio
       return pageSectionData?.ImageAspectRatio;
     } else if (pageSectionData?.ImagePixelWidth > 0 && pageSectionData?.ImagePixelHeight > 0) {
       // aspect ratio from image size
@@ -76,49 +81,53 @@ export default function PageSectionImage(
       // auto aspect ratio
       return 'auto';
     }
-  }
+  }, [pageSectionData]);
 
-  // build style and class name for image and enclosing <div> element
-  const imageDivStyle = {position: 'relative'};
-  let imageDivClassName = 'SectionImageFrame';
-  const imageStyle = {};
-  let imageClassName = 'SectionImage';
-  const w = getImageWidth();
-  if (pageSectionData.ImagePosition === 'beside') {
-    // align image left or right beside text
-    if (w < 6) {
-      // small images remain beside text on small screens
-      imageDivClassName += ` col-${Math.round(w * 1.25)} beside col-sm-${w} ${pageSectionData.ImageAlign}`;
+  const {imageStyle, imageClassName, imageDivStyle, imageDivClassName} = useMemo(() => {
+    // build style and class name for image and enclosing <div> element
+    const imageDivStyle = {position: 'relative'};
+    let imageDivClassName = 'SectionImageFrame';
+    const imageStyle = {};
+    let imageClassName = 'SectionImage';
+    const w = getImageWidth();
+    if (pageSectionData.ImagePosition === 'beside') {
+      // align image left or right beside text
+      if (w < 6) {
+        // small images remain beside text on small screens
+        imageDivClassName += ` col-${Math.round(w * 1.25)} beside col-sm-${w} ${pageSectionData.ImageAlign}`;
+      } else {
+        // larger images go full width below 'sm' boundary
+        imageDivClassName += ` col-12 col-sm-${w} beside ${pageSectionData.ImageAlign}`;
+      }
     } else {
-      // larger images go full width below 'sm' boundary
-      imageDivClassName += ` col-12 col-sm-${w} beside ${pageSectionData.ImageAlign}`;
+      // image above
+      imageDivClassName += ` col-sm-${w} above ${pageSectionData.ImageAlign}`;
     }
-  } else {
-    // image above
-    imageDivClassName += ` col-sm-${w} above ${pageSectionData.ImageAlign}`;
-  }
 
-  if (pageSectionData.HideImageFrame) {
-    // hide frame for this instance of the image
-    imageDivStyle.border = 'none';
-    imageDivStyle.boxShadow = 'none';
-    imageStyle.border = 'none';
-    imageStyle.boxShadow = 'none';
-  }
+    if (pageSectionData.HideImageFrame) {
+      // hide frame for this instance of the image
+      imageDivStyle.border = 'none';
+      imageDivStyle.boxShadow = 'none';
+      imageStyle.border = 'none';
+      imageStyle.boxShadow = 'none';
+    }
 
-  // follow image aspect ratio
-  imageDivStyle.aspectRatio = getAspectRatio();
-  imageStyle.aspectRatio = getAspectRatio();
+    // follow image aspect ratio
+    imageDivStyle.aspectRatio = getAspectRatio();
+    imageStyle.aspectRatio = getAspectRatio();
 
-  if (pageSectionData.ImageAspectRatio?.length) {
-    // set object fit if aspect ratio is explicit
-    imageStyle.objectFit = pageSectionData.ImageObjectFit;
-  }
+    if (pageSectionData.ImageAspectRatio?.length) {
+      // set object fit if aspect ratio is explicit
+      imageStyle.objectFit = pageSectionData.ImageObjectFit;
+    }
 
-  if (fullscreenApi?.isFullscreen) {
-    // hide image border on fullscreen
-    imageStyle.border = 'none';
-  }
+    if (fullscreenApi?.isFullscreen) {
+      // hide image border on fullscreen
+      imageStyle.border = 'none';
+    }
+    return {imageStyle, imageClassName, imageDivStyle, imageDivClassName};
+  }, [pageSectionData, fullscreenApi, getAspectRatio, getImageWidth]);
+
 
   function handleMouseOver() {
     if (canEdit && supportsHover && editButtonRef?.current) editButtonRef.current.hidden = false;
@@ -157,10 +166,10 @@ export default function PageSectionImage(
     </>}
   </>, [fullscreenApi, pageSectionData, supportsHover]);
 
-  function handleFileSelected(file) {
+  const handleFileSelected = useCallback((file) => {
     // photo dropped to section image
     onFileSelected?.(file);
-  }
+  }, [onFileSelected]);
 
   function handlePhotosAdded(photos) {
     // photos dropped to gallery
@@ -188,7 +197,7 @@ export default function PageSectionImage(
       }
       <PageSectionImageMenu pageSectionData={pageSectionData} buttonRef={editButtonRef}/>
     </>}
-  </>, [canEdit, pageSectionData, dropRef, onFileSelected, onFilesSelected, showErrorAlert]);
+  </>, [canEdit, pageSectionData, dropRef, handleFileSelected, showErrorAlert]);
 
   const sectionImage = useMemo(() => <>
     {siteData && pageSectionData && <>{pageSectionData.ImageParallax ?

@@ -17,7 +17,7 @@ export default function PhoneNumberField({defaultCountry = 'US', name, id, size,
       const parsed = parsePhoneNumberFromString(value, defaultCountry);
       setFormattedValue(parsed?.formatNational());
     }
-  }, [value]);
+  }, [value, defaultCountry, formattedValue]);
 
   const handleChange = (e) => {
     const rawInput = e.target.value;

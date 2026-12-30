@@ -4,7 +4,6 @@ import {useSiteContext} from "../content/Site";
 import {Resource, Permission} from "../../auth/Permissions";
 import {useAuth} from "../../auth/AuthProvider";
 import RestrictedContent from "../../auth/RestrictedContent";
-import PageContent from "../content/PageContent";
 import {usePageContext} from "../content/Page";
 
 const LivestreamPanel = lazy(() => import("./LivestreamPanel"));
@@ -15,7 +14,7 @@ export default function LivestreamAdminPage() {
   const location = useLocation();
   const {siteData} = useSiteContext();
   const {hasPermission} = useAuth();
-  const {pageData, setPageData} = usePageContext();
+  const {setPageData} = usePageContext();
 
   const [livestreamId, setLivestreamId] = useState(null);
   const canView = hasPermission(Resource.LIVESTREAM, Permission.BROADCAST);
@@ -23,13 +22,21 @@ export default function LivestreamAdminPage() {
   useEffect(() => {
     const params = new URLSearchParams(location.search)
     if (params.has('livestreamId')) {
-      setPageData({...pageData, PageTitle: `Manage Livestream`});
+      requestAnimationFrame(() => {
+        setPageData((prevValue) => {
+          return {...prevValue, PageTitle: `Manage Livestream`}
+        });
+      });
       setLivestreamId(parseInt(params.get('livestreamId')));
     } else {
-      setPageData({...pageData, PageTitle: `Manage Livestreams`});
+      requestAnimationFrame(() => {
+        setPageData((prevValue) => {
+          return {...prevValue, PageTitle: `Manage Livestreams`}
+        });
+      });
       setLivestreamId(0);
     }
-  }, [location, setLivestreamId]);
+  }, [location, setLivestreamId, setPageData]);
 
   return <>{canView ? <div className={'Editor H100'}>
       {livestreamId > 0 ?

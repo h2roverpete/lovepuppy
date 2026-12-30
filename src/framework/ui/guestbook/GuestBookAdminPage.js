@@ -1,5 +1,5 @@
 import {useLocation} from "react-router";
-import {lazy, Suspense, useMemo} from "react";
+import {lazy, Suspense, useEffect, useState} from "react";
 import {useSiteContext} from "../content/Site";
 import {Resource, Permission} from "../../auth/Permissions";
 import {useAuth} from "../../auth/AuthProvider";
@@ -16,19 +16,33 @@ export default function GuestBookAdminPage() {
   const {siteData} = useSiteContext();
   const {pageData, setPageData} = usePageContext();
   const {hasPermission} = useAuth();
+  const [guestBookId, setGuestBookId] = useState(0);
 
   const canView = hasPermission(Resource.GUESTBOOK, Permission.ADMIN);
-  const guestBookId = useMemo(() => {
-    const params = new URLSearchParams(location.search)
-    if (params.has('guestBookId')) {
-      requestAnimationFrame(() => setPageData({...pageData, PageTitle: `Manage Guest Book`}));
-      return parseInt(params.get('guestBookId'));
-    } else {
-      requestAnimationFrame(() => setPageData({...pageData, PageTitle: `Manage Guest Books`}));
-      return 0;
-    }
 
-  }, [location]);
+  useEffect(() => {
+    // manage page title on admin pages
+    if (location.pathname === pageData.PageRoute) {
+      const params = new URLSearchParams(location.search)
+      if (params.has('guestBookId')) {
+        requestAnimationFrame(() => {
+          // need to defer page update
+          setPageData((prevValue) => {
+            return {...prevValue, PageTitle: `Manage Guest Book`}
+          });
+        });
+        setGuestBookId(parseInt(params.get('guestBookId')));
+      } else {
+        requestAnimationFrame(() => {
+          // need to defer page update
+          setPageData((prevValue) => {
+            return {...prevValue, PageTitle: `Manage Guest Books`}
+          });
+        });
+        setGuestBookId(0);
+      }
+    }
+  }, [location, setGuestBookId, setPageData]);
 
   return <>{canView ?
     <div className={'PageSection Editor GuestBookAdmin H100'}>

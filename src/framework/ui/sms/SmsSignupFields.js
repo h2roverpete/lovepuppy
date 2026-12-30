@@ -1,6 +1,6 @@
 import {useFormData} from "../editor/FormEditor";
 import {lazy, Suspense, useEffect, useState} from "react";
-import {Button, Col, Form, Row, Spinner} from "react-bootstrap";
+import {Button, Col, Form, Row} from "react-bootstrap";
 import {useRestApi} from "../../api/RestApi"
 import {useSiteContext} from "../content/Site";
 import './SmsSignupFields.css';

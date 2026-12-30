@@ -1,7 +1,7 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import IVSBroadcastClient from 'amazon-ivs-web-broadcast';
 import {useSiteContext} from "../content/Site";
-import {Button, Dropdown, Form} from "react-bootstrap";
+import {Button, Dropdown} from "react-bootstrap";
 import {
   BsAspectRatio,
   BsBadgeHd,
@@ -79,18 +79,149 @@ export default function IVSBroadcaster({data}) {
     {value: 60, label: '60 fps'},
   ];
 
-  useEffect(() => {
-    return () => {
-      // Clean up media stream and broadcast client on unmount
-      disconnect().then().catch();
+  /**
+   * Remove existing inputs from the streaming client. (Input stream still needs to be disposed.)
+   *
+   * @returns {Promise<void>}
+   */
+  const removeClientInputs = useCallback(async () => {
+    if (clientRef.current) {
+      // remove current video/audio sources from client, ignoring errors
+      try {
+        clientRef.current.removeVideoInputDevice('camera_layer');
+      } catch (err) {
+        // ignore
+      }
+      try {
+        clientRef.current.removeAudioInputDevice('mic_layer');
+      } catch (err) {
+        // ignore
+      }
+    }
+  }, [clientRef]);
+
+  /**
+   * Stop broadcasting the RTMP stream (but keep the client active)
+   * @returns {Promise<void>}
+   */
+  const stopBroadcast = useCallback(async () => {
+    try {
+      if (clientRef.current) {
+        await clientRef.current.stopBroadcast();
+      }
+    } catch (err) {
+      showErrorAlert('Error stopping broadcast', err);
+    } finally {
+      setIsStreaming(false);
+    }
+  }, [setIsStreaming, showErrorAlert, clientRef]);
+
+  /**
+   * Stop the current media stream and delete the reference to it
+   */
+  const stopMediaStream = useCallback(() => {
+    if (mediaStreamRef.current) {
+      // stop media stream
+      mediaStreamRef.current.getTracks().forEach((track) => track.stop());
+      mediaStreamRef.current = null;
     }
   }, []);
+
+  /**
+   * Disconnect and clean up the streaming client.
+   *
+   * @returns {Promise<void>}
+   */
+  const disconnect = useCallback(async () => {
+    await stopBroadcast();
+    await removeClientInputs();
+    await stopMediaStream();
+    if (clientRef.current) {
+      clientRef.current.detachPreview();
+      clientRef.current.delete();
+      clientRef.current = null;
+    }
+    clearCanvas();
+  }, [stopBroadcast, removeClientInputs, stopMediaStream, clientRef]);
+
+  /**
+   * Parse the current resolution and aspect ratio and return target width & height.
+   *
+   * @returns {{width: number, height: number}}
+   */
+  const getVideoDimensions = useCallback(() => {
+    const ratio = eval(videoAspectRatio);
+    if (ratio > 1) {
+      // landscape
+      return {
+        width: videoResolution * ratio,
+        height: videoResolution,
+      }
+    } else if (ratio < 1) {
+      // portrait
+      return {
+        width: videoResolution,
+        height: videoResolution * (1 / ratio),
+      }
+    } else {
+      // square
+      return {
+        width: videoResolution,
+        height: videoResolution,
+      }
+    }
+  }, [videoAspectRatio, videoResolution]);
+
+  /**
+   * Populate the lists of available input media devices.
+   * Triggers camera permissions on the user's device.
+   *
+   * @returns {Promise<void>}
+   */
+  const getInputDevices = useCallback(async () => {
+
+    if (!videoSources || !audioSources) {
+      // requesting user media triggers permissions
+      const dimensions = getVideoDimensions();
+      mediaStreamRef.current = await navigator.mediaDevices.getUserMedia(
+        {
+          video: {
+            width: {ideal: dimensions.width},
+            height: {ideal: dimensions.height},
+            frameRate: {ideal: videoFrameRate},
+            aspectRatio: {ideal: eval(videoAspectRatio)},
+          },
+          audio: true
+        }
+      );
+
+      // stop the stream right away, it's just for listing devices
+      stopMediaStream();
+
+      // get the device lists
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoDevices = devices.filter((d) => d.kind === 'videoinput');
+      const audioDevices = devices.filter((d) => d.kind === 'audioinput');
+
+      // set states
+      if (videoDevices?.length) {
+        setVideoSources(videoDevices);
+      } else {
+        setVideoSources([]);
+      }
+      if (audioDevices?.length) {
+        setAudioSources(audioDevices);
+      } else {
+        setAudioSources([]);
+      }
+    }
+  }, [audioSources, getVideoDimensions, videoAspectRatio, videoFrameRate, videoSources, stopMediaStream]);
 
   /**
    * Initialize and connect to the streaming client.
    * @returns {Promise<>}
    */
-  async function connect() {
+  const connect = useCallback(async () => {
 
     // make sure any existing session is disconnected
     await disconnect();
@@ -110,30 +241,17 @@ export default function IVSBroadcaster({data}) {
 
     // populate input device lists
     await getInputDevices();
-  }
+  }, [clientRef, disconnect, getInputDevices, getVideoDimensions, data, videoFrameRate]);
 
-  /**
-   * Remove existing inputs from the streaming client. (Input stream still needs to be disposed.)
-   *
-   * @returns {Promise<void>}
-   */
-  async function removeClientInputs() {
-    if (clientRef.current) {
-      // remove current video/audio sources from client, ignoring errors
-      try {
-        clientRef.current.removeVideoInputDevice('camera_layer');
-      } catch (err) {
-        // ignore
-      }
-      try {
-        clientRef.current.removeAudioInputDevice('mic_layer');
-      } catch (err) {
-        // ignore
-      }
+  useEffect(() => {
+    return () => {
+      // Clean up media stream and broadcast client on unmount
+      disconnect().then().catch();
     }
-  }
+  }, [disconnect]);
 
-  async function changeConfig() {
+
+  const changeConfig = useCallback(async () => {
 
     let dimensions = getVideoDimensions();
     setAspectRatio(dimensions.width / dimensions.height);
@@ -192,7 +310,7 @@ export default function IVSBroadcaster({data}) {
         setVideoSettings(null);
       }
     }
-  }
+  }, [connect, removeClientInputs, currentAudioSource, currentVideoSource, getVideoDimensions, videoAspectRatio, videoFrameRate, stopMediaStream]);
 
   /**
    * Respond to configuration changes.
@@ -206,24 +324,7 @@ export default function IVSBroadcaster({data}) {
       const dimensions = getVideoDimensions();
       setAspectRatio(dimensions.width / dimensions.height);
     }
-  }, [currentVideoSource, currentAudioSource, videoResolution, videoAspectRatio, videoFrameRate]);
-
-  /**
-   * Disconnect and clean up the streaming client.
-   *
-   * @returns {Promise<void>}
-   */
-  async function disconnect() {
-    await stopBroadcast();
-    await removeClientInputs();
-    await stopMediaStream();
-    if (clientRef.current) {
-      clientRef.current.detachPreview();
-      clientRef.current.delete();
-      clientRef.current = null;
-    }
-    clearCanvas();
-  }
+  }, [currentVideoSource, currentAudioSource, videoResolution, videoAspectRatio, videoFrameRate, changeConfig, getVideoDimensions, isOn, showErrorAlert]);
 
   /**
    * Clear the display canvas (fill with black)
@@ -233,90 +334,6 @@ export default function IVSBroadcaster({data}) {
       const ctx = canvasRef.current.getContext('2d');
       ctx.fillStyle = 'black'; // Optional on a fresh canvas, as black is the default
       ctx.fillRect(0, 0, canvasRef.current.width, canvasRef.current.height);
-    }
-  }
-
-  /**
-   * Stop the current media stream and delete the reference to it
-   */
-  function stopMediaStream() {
-    if (mediaStreamRef.current) {
-      // stop media stream
-      mediaStreamRef.current.getTracks().forEach((track) => track.stop());
-      mediaStreamRef.current = null;
-    }
-  }
-
-  /**
-   * Parse the current resolution and aspect ratio and return target width & height.
-   *
-   * @returns {{width: number, height: number}}
-   */
-  function getVideoDimensions() {
-    const ratio = eval(videoAspectRatio);
-    if (ratio > 1) {
-      // landscape
-      return {
-        width: videoResolution * ratio,
-        height: videoResolution,
-      }
-    } else if (ratio < 1) {
-      // portrait
-      return {
-        width: videoResolution,
-        height: videoResolution * (1 / ratio),
-      }
-    } else {
-      // square
-      return {
-        width: videoResolution,
-        height: videoResolution,
-      }
-    }
-  }
-
-  /**
-   * Populate the lists of available input media devices.
-   * Triggers camera permissions on the user's device.
-   *
-   * @returns {Promise<void>}
-   */
-  async function getInputDevices() {
-
-    if (!videoSources || !audioSources) {
-      // requesting user media triggers permissions
-      const dimensions = getVideoDimensions();
-      mediaStreamRef.current = await navigator.mediaDevices.getUserMedia(
-        {
-          video: {
-            width: {ideal: dimensions.width},
-            height: {ideal: dimensions.height},
-            frameRate: {ideal: videoFrameRate},
-            aspectRatio: {ideal: eval(videoAspectRatio)},
-          },
-          audio: true
-        }
-      );
-
-      // stop the stream right away, it's just for listing devices
-      stopMediaStream();
-
-      // get the device lists
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      const videoDevices = devices.filter((d) => d.kind === 'videoinput');
-      const audioDevices = devices.filter((d) => d.kind === 'audioinput');
-
-      // set states
-      if (videoDevices?.length) {
-        setVideoSources(videoDevices);
-      } else {
-        setVideoSources([]);
-      }
-      if (audioDevices?.length) {
-        setAudioSources(audioDevices);
-      } else {
-        setAudioSources([]);
-      }
     }
   }
 
@@ -334,22 +351,6 @@ export default function IVSBroadcaster({data}) {
       showErrorAlert('Could not start broadcast.', err);
       await stopBroadcast();
       setIsLoading(false);
-      setIsStreaming(false);
-    }
-  }
-
-  /**
-   * Stop broadcasting the RTMP stream (but keep the client active)
-   * @returns {Promise<void>}
-   */
-  async function stopBroadcast() {
-    try {
-      if (clientRef.current) {
-        await clientRef.current.stopBroadcast();
-      }
-    } catch (err) {
-      showErrorAlert('Error stopping broadcast', err);
-    } finally {
       setIsStreaming(false);
     }
   }
@@ -430,7 +431,7 @@ export default function IVSBroadcaster({data}) {
             )}
           </Dropdown.Menu>
         </Dropdown>
-        <Dropdown  drop={'up'}>
+        <Dropdown drop={'up'}>
           <Dropdown.Toggle
             as={'div'}
             role={'button'}
@@ -450,7 +451,7 @@ export default function IVSBroadcaster({data}) {
             )}
           </Dropdown.Menu>
         </Dropdown>
-        <Dropdown  drop={'up'}>
+        <Dropdown drop={'up'}>
           <Dropdown.Toggle
             as={'div'}
             role={'button'}
@@ -471,7 +472,7 @@ export default function IVSBroadcaster({data}) {
             )}
           </Dropdown.Menu>
         </Dropdown>
-        <Dropdown  drop={'up'}>
+        <Dropdown drop={'up'}>
           <Dropdown.Toggle
             as={'div'}
             className={`SettingsButton${isLoading || isStreaming ? ` Disabled` : ``}`}
@@ -498,7 +499,7 @@ export default function IVSBroadcaster({data}) {
             )}
           </Dropdown.Menu>
         </Dropdown>
-        <Dropdown  drop={'up'}>
+        <Dropdown drop={'up'}>
           <Dropdown.Toggle
             as={'div'}
             className={`SettingsButton${isLoading || isStreaming ? ` Disabled` : ``}`}

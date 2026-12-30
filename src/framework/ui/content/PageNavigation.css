@@ -18,7 +18,7 @@
 /* Next / previous page links */
 .PageNavigation .nav-link {
   padding: 4px 8px;
-  color: var(--bs-link-color);
+  color: var(--bs-link-color) !important;
 }
 
 /* Branding text centered in page navigation area */
@@ -34,10 +34,18 @@
   z-index:101;
 }
 
-/* Next / previous page hover */
-.PageNavigation .nav-link:hover {
+/* next/previous pressed state */
+.PageNavigation .nav-link:active {
   color: var(--page-background-color) !important;
   background-color: var(--bs-link-color) !important;
+}
+
+/* Next / previous page hover */
+@media (hover: hover) and (pointer: fine) {
+  .PageNavigation .nav-link:hover {
+    color: var(--page-background-color) !important;
+    background-color: var(--bs-link-color) !important;
+  }
 }
 
 /* nav arrows for previous page */

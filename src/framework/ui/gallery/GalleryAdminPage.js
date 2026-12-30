@@ -20,14 +20,28 @@ export default function GalleryAdminPage() {
   const canView = hasPermission(Resource.GALLERY, Permission.ADD);
 
   useEffect(() => {
-    const params = new URLSearchParams(location.search)
-    if (params.has('galleryId')) {
-      setPageData({...pageData, PageTitle: `Manage Photo Gallery`});
-      setGalleryId(parseInt(params.get('galleryId')));
-    } else {
-      setPageData({...pageData, PageTitle: `Manage Photo Galleries`});
+    // manage page title on admin pages
+    if (location.pathname === pageData.PageRoute) {
+      const params = new URLSearchParams(location.search)
+      if (params.has('galleryId')) {
+        requestAnimationFrame(() => {
+          // need to defer page update
+          setPageData((prevValue) => {
+            return {...prevValue, PageTitle: `Manage Photo Gallery`}
+          });
+        });
+        setGalleryId(parseInt(params.get('galleryId')));
+      } else {
+        requestAnimationFrame(() => {
+          // need to defer page update
+          setPageData((prevValue) => {
+            return {...prevValue, PageTitle: `Manage Photo Galleries`}
+          });
+        });
+        setGalleryId(0);
+      }
     }
-  }, [location, setGalleryId]);
+  }, [location, setGalleryId, setPageData]);
 
   return <>{canView ? <div className={'PageSection Editor H100'}>
       {galleryId ?

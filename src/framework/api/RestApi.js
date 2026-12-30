@@ -1,7 +1,6 @@
 import React, {useCallback, useContext, useRef} from 'react';
 import {useCookies} from "react-cookie";
 import axios from "axios";
-import {useAuth} from "../auth/AuthProvider";
 
 export const RestApiContext = React.createContext({});
 
@@ -11,7 +10,7 @@ export default function RestApi(props) {
 
   const siteId = parseInt(process.env.REACT_APP_SITE_ID);
   const apiKey = process.env.REACT_APP_API_KEY;
-  const [cookies, setCookie, removeCookie] = useCookies();
+  const [cookies, , removeCookie] = useCookies();
 
   axios.defaults.headers.common["x-api-key"] = apiKey;
   if (cookies.token) {
@@ -362,6 +361,7 @@ export default function RestApi(props) {
         });
         const formData = new FormData();
         formData.append('PhotoFileName', newFile);
+        formData.append('OriginalFileName', file.name);
         const response = await axios.post(`${host}/api/v1/galleries/${galleryId}/photos`, formData);
         return response.data;
       }

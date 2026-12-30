@@ -1,11 +1,10 @@
-import {Button, Col, Form, Modal, Row, Spinner} from "react-bootstrap";
+import {Button, Col, Form, Modal, Row} from "react-bootstrap";
 import {useFormData} from "./FormEditor";
 import {useEffect, useState} from "react";
 import {useSiteContext} from "../content/Site";
 import {useRestApi} from "../../api/RestApi";
 import {BsStars} from "react-icons/bs";
 import CrudButtons from "./CrudButtons";
-import {usePageContext} from "../content/Page";
 import SpinnerButton from "./SpinnerButton";
 
 export default function PageFields({data, pageId, siteId, onUpdate, onDelete, onCancel}) {
