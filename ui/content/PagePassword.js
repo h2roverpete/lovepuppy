@@ -1,4 +1,4 @@
-import {Button, Col, Form, Row, Spinner} from "react-bootstrap";
+import {Col, Form, Row, Spinner} from "react-bootstrap";
 import React, {useState} from "react";
 import {useCookies} from "react-cookie";
 import {useRestApi} from "../../api/RestApi";
@@ -7,7 +7,7 @@ import SpinnerButton from "../editor/SpinnerButton";
 export default function PagePassword({pageData, onSuccess, refreshingToken}) {
 
   const {Pages} = useRestApi();
-  const [cookies, setCookie] = useCookies();
+  const [, setCookie] = useCookies();
   const [password, setPassword] = useState('');
   const [passwordError, setPasswordError] = useState(null);
   const [busy, setBusy] = useState(false);

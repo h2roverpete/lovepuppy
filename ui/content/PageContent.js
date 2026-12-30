@@ -1,4 +1,4 @@
-import React, {lazy, Suspense, useCallback, useEffect, useRef, useState} from "react";
+import React, {lazy, Suspense, useCallback, useEffect, useState} from "react";
 import {Permission, Resource} from "../../auth/Permissions";
 import {useAuth} from "../../auth/AuthProvider";
 import {usePageContext} from "./Page";

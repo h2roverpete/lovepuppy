@@ -38,7 +38,7 @@ export default function LivestreamRecordingFields({siteData, livestreamId, recor
         MediaURL: `${siteData.SiteRootUrl}/${mediaData.masterPlaylistKey}`
       });
     }
-  }, [recordingData, mediaData, formData]);
+  }, [recordingData, mediaData, formData, livestreamId, siteData]);
 
   function isDataValid(data) {
     return data.RecordingTitle?.length > 0;

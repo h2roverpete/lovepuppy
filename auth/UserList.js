@@ -6,7 +6,6 @@ import FormEditor from "framework/ui/editor/FormEditor";
 import {useAuth} from "framework/auth/AuthProvider";
 import {Permission, Resource} from "framework/auth/Permissions";
 import {useSiteContext} from "../ui/content/Site";
-import UserModal from "./UserModal";
 import {usePageContext} from "../ui/content/Page";
 import '../ui/editor/Editor.css';
 import ListLoading from "../ui/editor/ListLoading";
@@ -87,11 +86,6 @@ export default function UserList({siteId, pageId}) {
       console.debug(`Sort ascending ${!sortAscending}`);
       setSortAscending(!sortAscending);
     }
-  }
-
-  function handleAdd(campaign) {
-    setEdit(null);
-    setListItems([...listItems, campaign]);
   }
 
   function handleUpdate(newData) {

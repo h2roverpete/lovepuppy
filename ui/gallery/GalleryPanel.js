@@ -13,6 +13,7 @@ import GalleryFields from "./GalleryFields";
 import FileDropTarget, {DropState} from '../editor/FileDropTarget';
 import DescribePhotoModal from "./DescribePhotoModal";
 import Gallery from "./Gallery";
+import {GallerySortOrder} from './GalleryFields';
 
 /**
  * Display a photo gallery
@@ -32,7 +33,7 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
 
   // states
   const [galleryConfig, setGalleryConfig] = useState(/** @type {GalleryData}*/null);
-  const [galleryPhotos, setGalleryPhotos] = useState(/**@type [{PhotoData}]*/ null);
+  const [galleryPhotos, setGalleryPhotos] = useState(/**@type {[PhotoData]}]*/ null);
   const [currentPhoto, setCurrentPhoto] = useState(/**@type {PhotoData}*/null);
   const [gallerySite, setGallerySite] = useState(/** @type {SiteData}*/null);
   const [isLoading, setIsLoading] = useState(false);
@@ -76,7 +77,27 @@ export default function GalleryPanel({galleryId, galleryData, onUpdate, onDelete
     if (galleryConfig && !galleryPhotos && !isLoading) {
       setIsLoading(true);
       Galleries.getPhotos(galleryConfig.GalleryID).then((data) => {
-        if (galleryConfig?.RandomizeOrder) {
+        if (galleryConfig.GallerySortOrder) {
+          switch (galleryConfig.GallerySortOrder) {
+            case GallerySortOrder.RANDOM.value:
+              data.sort(() => Math.random() - 0.5);
+              break;
+            case GallerySortOrder.ORIGINAL_FILE_NAME.value:
+              data.sort((a, b) => a.OriginalFileName.localeCompare(b.OriginalFileName));
+              break;
+            case GallerySortOrder.ORIGINAL_FILE_NAME_DESC.value:
+              data.sort((a, b) => b.OriginalFileName.localeCompare(a.OriginalFileName));
+              break;
+            case GallerySortOrder.CREATED.value:
+              data.sort((a, b) => a.Created.localeCompare(b.Created));
+              break;
+            case GallerySortOrder.CREATED_DESC.value:
+              data.sort((a, b) => b.Created.localeCompare(a.Created));
+              break;
+            default:
+              break;
+          }
+        } else if (galleryConfig?.RandomizeOrder) {
           data.sort(() => Math.random() - 0.5);
         }
         if (data.length > 0) {

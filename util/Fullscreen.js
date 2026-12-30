@@ -43,6 +43,7 @@ export const FullscreenContext = createContext(/** @type {FullscreenApi} */{});
  * @param {String} [className] Class name for the portal host <div>.
  * @param {String} [fullscreenClassName]  Class name added to host <div> when fullscreen, for fine-tuning.
  * @param {Partial<CSSProperties>} [style]  Style to apply to the portal host <div>.
+ * @param {function(HTMLDivElement):void} [onPortalHost] Handler called when the portal host <div> is created
  * @param {function(MouseEvent):void} [onMouseOver] Mouse event handler for the portal host <div>
  * @param {function(MouseEvent):void} [onMouseLeave] Mouse event handler for the portal host <div>
  * @param {function(MouseEvent):void} [onDragEnter] Mouse event handler for the portal host <div>
@@ -175,7 +176,7 @@ export default function Fullscreen(
       portalHost.classList.remove(fullscreenClassName);
     }
 
-  }, [setFullscreen]);
+  }, [setFullscreen, portalHost, fullscreenClassName]);
 
   useEffect(() => {
     if (hasNativeFullscreen) {

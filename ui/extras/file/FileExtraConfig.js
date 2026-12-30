@@ -5,7 +5,6 @@ import {useFormData} from "../../editor/FormEditor";
 import {useEffect, useState} from "react";
 import FileExtraFields from "./FileExtraFields";
 import {useSiteContext} from "../../content/Site";
-import {Button, Spinner} from "react-bootstrap";
 import {BsStars} from "react-icons/bs";
 import SpinnerButton from "../../editor/SpinnerButton";
 

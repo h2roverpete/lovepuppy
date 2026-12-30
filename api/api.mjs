@@ -258,6 +258,7 @@ import axios from "axios";
  * @property {string} GalleryAspectRatio
  * @property {string} GalleryObjectFit
  * @property {string} GalleryDate
+ * @property {string} GallerySortOrder
  * @property {boolean} RandomizeOrder
  * @property {string} Created
  * @property {string} Modified

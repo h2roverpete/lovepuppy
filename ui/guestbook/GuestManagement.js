@@ -6,8 +6,7 @@ import {
   Table,
   Modal,
   ModalBody,
-  Container,
-  Spinner
+  Container
 } from "react-bootstrap";
 import {Fragment, useCallback, useEffect, useState} from "react";
 import {Permission, Resource} from "../../auth/Permissions";
@@ -140,7 +139,7 @@ export default function GuestManagement({guestBookId, data}) {
 
   return <>
     {guestBookData && canEdit && (<div className={'GuestManagement H100 mt-2'}>
-      <Row>
+      <Row className="mt-2 mb-2">
         <Form.Label
           column={true}
           htmlFor="SearchText"
@@ -176,7 +175,6 @@ export default function GuestManagement({guestBookId, data}) {
         <Table
           hover
           responsive
-          className="GuestList"
         >
           <thead style={{position: 'sticky', top: 0,}}>
           <tr>

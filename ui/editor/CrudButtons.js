@@ -1,4 +1,4 @@
-import {Button, Col, Row, Spinner} from "react-bootstrap";
+import {Button, Col, Row} from "react-bootstrap";
 import {useFormData} from "./FormEditor";
 import SpinnerButton from "./SpinnerButton";
 

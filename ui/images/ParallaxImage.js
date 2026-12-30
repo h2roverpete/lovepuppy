@@ -71,7 +71,7 @@ export function ParallaxImage(
       eventSource.removeEventListener('resize', handleScroll);
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [speed]);
+  }, [speed, scrollSelector]);
 
   return (
     <div

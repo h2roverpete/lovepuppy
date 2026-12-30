@@ -26,7 +26,7 @@ export default function PageSwiper({children}) {
     if (outlineData) {
       setSwipePages(outlineData.filter((page) => (!page.PageHidden || currentPage?.PageID === page.PageID) && !page.HasChildren && (!page.RequiresLogin || hasPermission(Resource.PAGE, Permission.BROWSE_PROTECTED))));
     }
-  }, [outlineData, setSwipePages, hasPermission]);
+  }, [currentPage, outlineData, setSwipePages, hasPermission]);
 
   useEffect(() => {
     if (swiperInstance && currentPage) {

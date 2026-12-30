@@ -1,6 +1,6 @@
 {
   "name": "framework",
-  "version": "1.6.4",
+  "version": "1.6.5",
   "description": "React framework for managed web sites",
   "main": "index.js",
   "scripts": {
@@ -19,7 +19,7 @@
   "dependencies": {
     "amazon-ivs-player": "^1.59.0",
     "amazon-ivs-web-broadcast": "^1.43.0",
-    "axios": "^1.22.0",
+    "axios": "^1.23.0",
     "bootstrap": "^5.3.9",
     "country-list": "^2.4.1",
     "jwt-decode": "^4.0.0",
@@ -40,7 +40,7 @@
     "swiper": "^12.2.0"
   },
   "devDependencies": {
-    "@aws-sdk/client-cloudfront": "^3.1192.0",
+    "@aws-sdk/client-cloudfront": "^3.1199.0",
     "colors": "^1.4.0",
     "dotenv": "^17.4.2",
     "gulp": "^5.0.1",

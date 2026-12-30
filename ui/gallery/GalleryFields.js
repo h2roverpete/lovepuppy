@@ -46,7 +46,7 @@ export default function GalleryFields({data, defaultName, galleryId, siteId, onC
       // default values
       formData.update({SiteID: siteId, GalleryName: defaultName});
     }
-  }, [galleryId, siteId, data, showErrorAlert, Galleries]);
+  }, [galleryId, siteId, data, showErrorAlert, Galleries, defaultName]);
 
   useEffect(() => {
     if (!siteList) {
@@ -163,15 +163,22 @@ export default function GalleryFields({data, defaultName, galleryId, siteId, onC
         </Form.Select>
       </Col>
     </Row>
-    <Row className={'mt-2'}>
-      <Col sm={labelCols}></Col>
-      <Col>
-        <Form.Check
-          checked={formData.edits?.RandomizeOrder === true}
-          id={'RandomizeOrder'}
-          label="Randomize display order"
-          onChange={(e) => formData.onDataChanged({name: 'RandomizeOrder', value: e.target.checked})}
-        />
+    <Row className="mt-2">
+      <Form.Label
+        column={'sm'}
+        htmlFor={'GallerySortOrder'}
+        sm={labelCols}
+      >Sort Order
+      </Form.Label>
+      <Col sm={6}>
+        <Form.Select
+          id="GallerySortOrder"
+          size="sm"
+          onChange={(e) => formData.onDataChanged({name: 'GallerySortOrder', value: e.target.value})}
+          value={formData.edits.GallerySortOrder}
+        >
+          {Object.entries(GallerySortOrder).map(([key, item])=><option key={key} value={item.value}>{item.label}</option>)}
+        </Form.Select>
       </Col>
     </Row>
     <CrudButtons
@@ -213,4 +220,32 @@ export default function GalleryFields({data, defaultName, galleryId, siteId, onC
     </Modal>
   </>
     ;
+}
+
+/**
+ * @enum GallerySortOrder
+ *
+ * List of sort orders for photo galleries.
+ */
+export const GallerySortOrder = {
+  RANDOM: {
+    label: 'Random',
+    value: 'random',
+  },
+  ORIGINAL_FILE_NAME: {
+    label: 'Original file name (ascending)',
+    value: 'originalfilename',
+  },
+  ORIGINAL_FILE_NAME_DESC: {
+    label: 'Original file name (descending)',
+    value: 'originalfilename desc',
+  },
+  CREATED: {
+    label: 'Upload order (ascending)',
+    value: 'created',
+  },
+  CREATED_DESC: {
+    label: 'Upload order (descending)',
+    value: 'created desc',
+  },
 }

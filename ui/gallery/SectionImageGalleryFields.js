@@ -37,7 +37,7 @@ export default function SectionImageGalleryFields({sectionData, onCancel, onUpda
         setGalleryList(result);
       }).catch(err => showErrorAlert(`Error loading galleries.`, err));
     }
-  }, [galleryList, Galleries, siteData, setGalleryList]);
+  }, [galleryList, Galleries, siteData, setGalleryList, showErrorAlert]);
 
   useEffect(() => {
     // set section data
