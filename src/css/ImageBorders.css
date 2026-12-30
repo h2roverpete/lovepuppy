@@ -33,3 +33,15 @@ div.ImageControls {
   bottom: 15px !important;
   right: 15px !important;
 }
+
+@media (max-width: 575px) {
+  div.GallerySwiper,
+  .SectionImage {
+    border: 5px white solid;
+    box-shadow: 2px 2px 4px #00000033;
+  }
+  div.GalleryFrame,
+  div.SectionImageFrame {
+    padding: 2px 4px 0 2px !important;
+  }
+}
